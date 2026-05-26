@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#1A2A4A" />
+<title>アプローチ文面の設計フレーム｜Signal Guide Template 03</title>
+<style>
+  :root {
+    --navy: #1A2A4A;
+    --amber: #F59E0B;
+    --blue: #3B82F6;
+    --gray: #6B7280;
+    --bg: #F7F8FA;
+    --card: #FFFFFF;
+    --border: #E5E7EB;
+    --text: #1F2937;
+    --text-sub: #6B7280;
+    --amber-bg: #FEF3C7;
+    --blue-bg: #DBEAFE;
+    --gray-bg: #F3F4F6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+
+  /* Header */
+  .hd {
+    background: var(--navy);
+    color: #fff;
+    padding: 32px 20px 28px;
+    border-bottom: 4px solid var(--amber);
+  }
+  .hd-label {
+    font-family: "SF Mono", Consolas, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 12px;
+  }
+  .hd-title {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 0;
+  }
+  @media (min-width: 640px) {
+    .hd { padding: 44px 32px 36px; }
+    .hd-label { font-size: 12px; }
+    .hd-title { font-size: 32px; }
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0;
+    padding: 18px 20px 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto;
+    padding: 12px 4px 14px;
+    margin-right: 28px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-sub);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #D1D5DB;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .tab.active { color: var(--navy); border-bottom-color: var(--amber); }
+  .tab.active .num { background: var(--amber); }
+  @media (min-width: 640px) {
+    .tabs { padding: 22px 32px 0; }
+    .tab { font-size: 15px; margin-right: 36px; }
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 18px 20px;
+    background: var(--bg);
+    font-size: 13px;
+    color: var(--text);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 8px; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 3px; }
+  .legend-dot.amber { background: var(--amber); }
+  .legend-dot.blue { background: var(--blue); }
+  .legend-dot.gray { background: var(--gray); }
+  @media (min-width: 640px) {
+    .legend { padding: 18px 32px; }
+  }
+
+  /* Sections */
+  .section { padding: 8px 20px 48px; }
+  @media (min-width: 640px) { .section { padding: 8px 32px 64px; } }
+  .section h2 {
+    font-size: 22px;
+    margin: 24px 0 12px;
+    color: var(--text);
+  }
+  .section p { margin: 0 0 14px; }
+  .section .lead { color: var(--text-sub); }
+
+  /* Info card (使い方タブ用) */
+  .info {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 22px;
+    margin: 16px 0;
+  }
+  .info h3 { font-size: 17px; margin: 0 0 10px; color: var(--navy); }
+  .info ul { margin: 8px 0 0; padding-left: 20px; }
+  .info li { margin-bottom: 6px; }
+  .info .quote {
+    border-left: 3px solid var(--amber);
+    padding: 4px 0 4px 14px;
+    margin: 14px 0 0;
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  /* Parts diagram (型の構成タブ) */
+  .parts { display: grid; gap: 12px; margin: 16px 0; }
+  .part {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .part-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: #fff;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+  }
+  .part-name { font-weight: 700; color: var(--navy); margin-bottom: 4px; font-size: 15px; }
+  .part-desc { font-size: 14px; color: var(--text-sub); line-height: 1.6; }
+
+  /* 9-cell list */
+  .grid-info {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--text-sub);
+    margin: 12px 0 18px;
+  }
+  .cell {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 20px;
+    margin: 14px 0;
+  }
+  .cell-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .cell-cat-dot { width: 14px; height: 14px; border-radius: 3px; flex: 0 0 auto; }
+  .cell-cat-dot.amber { background: var(--amber); }
+  .cell-cat-dot.blue { background: var(--blue); }
+  .cell-cat-dot.gray { background: var(--gray); }
+  .cell-tag {
+    font-family: "SF Mono", Consolas, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--text-sub);
+  }
+  .cell-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0 0 14px;
+    line-height: 1.5;
+  }
+  .role-chip {
+    display: inline-block;
+    background: var(--amber-bg);
+    color: #92400E;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+  }
+  .field { margin: 14px 0; }
+  .field-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .field-label::before {
+    content: "";
+    width: 3px;
+    height: 14px;
+    background: var(--amber);
+    border-radius: 2px;
+  }
+  .field-body { font-size: 14px; color: var(--text); line-height: 1.7; }
+  .field-body ol { margin: 4px 0; padding-left: 22px; }
+  .field-body ol li { margin-bottom: 4px; }
+  .field-body .type-name {
+    display: inline-block;
+    background: var(--gray-bg);
+    color: var(--navy);
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+    margin-right: 6px;
+  }
+  .field.phone {
+    background: #FFFBEB;
+    border-left: 3px solid var(--amber);
+    padding: 12px 14px;
+    border-radius: 0 6px 6px 0;
+  }
+  .field.phone .field-label { color: #92400E; }
+  .field.phone .field-label::before { display: none; }
+  .field.phone .field-label::before {
+    content: "📞";
+    background: none;
+    width: auto;
+    height: auto;
+  }
+
+  /* Filter buttons (タブ③) */
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 4px;
+  }
+  .filter-row .filter-label {
+    font-size: 12px;
+    color: var(--text-sub);
+    width: 100%;
+    margin-bottom: 2px;
+    font-weight: 600;
+  }
+  .fbtn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text-sub);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .fbtn:hover { border-color: var(--navy); color: var(--navy); }
+  .fbtn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+  /* Tab panels */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Footer */
+  .ft {
+    padding: 24px 20px 40px;
+    text-align: center;
+    color: var(--text-sub);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    background: var(--card);
+  }
+
+  /* Page navigation */
+  .pagenav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 32px 0 8px;
+  }
+  .pn-btn {
+    display: block;
+    width: 100%;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border: 2px solid var(--navy);
+    background: var(--card);
+    color: var(--navy);
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .pn-btn:hover { background: #F0F2F7; }
+  .pn-btn.primary {
+    background: var(--navy);
+    color: #fff;
+  }
+  .pn-btn.primary:hover { background: #14213A; }
+
+  /* Download bar */
+  .dl-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 18px 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .dl-info { font-size: 13px; color: var(--text-sub); flex: 1 1 auto; }
+  .dl-info strong { color: var(--navy); font-size: 15px; }
+  .dl-btn {
+    background: var(--amber);
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s;
+    flex: 0 0 auto;
+  }
+  .dl-btn:hover { background: #D97706; }
+  .dl-btn:disabled { background: #D1D5DB; cursor: not-allowed; }
+  .dl-icon { font-size: 16px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--navy);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 100;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <div class="hd-label">Sales Marker / SIGNAL GUIDE TEMPLATE 03</div>
+    <h1 class="hd-title">アプローチ文面の設計フレーム</h1>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="t1"><span class="num">1</span>使い方</button>
+    <button class="tab" data-tab="t2"><span class="num">2</span>設計の構造</button>
+    <button class="tab" data-tab="t3"><span class="num">3</span>型を選んで設計する</button>
+  </nav>
+
+  <!-- Tab 1: 使い方 -->
+  <section class="panel active" id="t1">
+    <div class="section">
+      <h2>このフレームの使い方</h2>
+      <p class="lead">シグナルを起点としたアプローチ文面の「型」をまとめたシートです。実際の文章は載せていません。各型の構成パーツをガイドに、自社の言葉で埋めて使ってください。</p>
+
+      <div class="info">
+        <h3>こんな方向け</h3>
+        <ul>
+          <li>IS（インサイドセールス）のメール文面を組織として標準化したい</li>
+          <li>シグナル別の文面パターンを部下に展開したい営業責任者</li>
+          <li>FSが商談中・商談後に出すメールの型も揃えたい</li>
+        </ul>
+      </div>
+
+      <div class="info">
+        <h3>収録範囲（v1）</h3>
+        <ul>
+          <li>3カテゴリ（行動ログ／公開情報／対話・発言） × 3ファネル位置（認知・初動／情報収集／本格比較）の <strong>9つの型</strong></li>
+          <li>各型はメール文面を主軸に、電話への転用ヒントを添えています</li>
+          <li>契約後フェーズはv1スコープ外（IS/FS新規〜受注前に絞っています）</li>
+        </ul>
+        <div class="quote">
+          実運用は電話が中心になる場面も多いですが、このフレームでは型化しやすいメールを起点に整備しています。電話運用への展開は各型の「電話転用ヒント」を参照してください。
+        </div>
+      </div>
+
+      <div class="info">
+        <h3>使い方の流れ</h3>
+        <ul>
+          <li>① 自社のシグナル取得状況に合う型を特定する</li>
+          <li>② 型の4パーツ（起点シグナル／件名型／本文ブロック順／CTA型）に沿って自社の言葉で文面を起こす</li>
+          <li>③ 1人が書いた文面をチームでレビュー、自社の標準文面として登録</li>
+        </ul>
+      </div>
+
+      <div class="pagenav">
+        <button class="pn-btn primary" onclick="goTab('t2')">設計の構造を見る →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 2: 型の構成 -->
+  <section class="panel" id="t2">
+    <div class="section">
+      <h2>1つの型を構成する4パーツ</h2>
+      <p class="lead">各型は以下の4パーツで定義しています。文面そのものではなく、書くべき要素と順序を規定する作りです。</p>
+
+      <div class="parts">
+        <div class="part">
+          <div class="part-num">1</div>
+          <div>
+            <div class="part-name">起点シグナル</div>
+            <div class="part-desc">何を見て動いたか。具体的なシグナル例を1〜複数提示。「これが立ったらこの型を使う」の判定基準。</div>
+          </div>
+        </div>
+        <div class="part">
+          <div class="part-num">2</div>
+          <div>
+            <div class="part-name">件名型</div>
+            <div class="part-desc">件名の構造を規定。型名（〇〇型）と、件名のパターン例を提示。具体文章は書かず、型として制御。</div>
+          </div>
+        </div>
+        <div class="part">
+          <div class="part-num">3</div>
+          <div>
+            <div class="part-name">本文ブロック順</div>
+            <div class="part-desc">本文を1〜4ブロックに分け、各ブロックで「何を書くか」を指示。順序・分量目安・避けるべき表現を含む。</div>
+          </div>
+        </div>
+        <div class="part">
+          <div class="part-num">4</div>
+          <div>
+            <div class="part-name">CTA型</div>
+            <div class="part-desc">クロージングの型を規定。意思決定の重さ、選択肢の数、温度感を指定。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info">
+        <h3>電話転用ヒント（補助）</h3>
+        <p style="margin:0">各型には上記4パーツに加えて「電話転用ヒント」を1〜2行で添えています。メール文面の型を電話スクリプトに転用する際の注意点・話法を示します。</p>
+      </div>
+
+      <div class="pagenav">
+        <button class="pn-btn" onclick="goTab('t1')">← 使い方に戻る</button>
+        <button class="pn-btn primary" onclick="goTab('t3')">型を選んで設計する →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 3: 9つの型 -->
+  <section class="panel" id="t3">
+    <div class="section">
+      <h2>シグナル × ファネル別に、設計する型を選ぶ</h2>
+      <p class="lead">3カテゴリ × 3ファネル位置の組み合わせで9つの型を整理しています。絞り込んで該当する型を選び、自社の言葉で設計してください。「対話・発言 × 認知・初動」は、商談中の何気ない発言や展示会での名刺交換など、初期の対話接点で拾うシグナルを指します。</p>
+
+      <div class="filter-row">
+        <div class="filter-label">カテゴリ</div>
+        <button class="fbtn active" data-fcat="all">すべて</button>
+        <button class="fbtn" data-fcat="behavior">行動ログ</button>
+        <button class="fbtn" data-fcat="public">公開情報</button>
+        <button class="fbtn" data-fcat="dialog">対話・発言</button>
+      </div>
+      <div class="filter-row">
+        <div class="filter-label">ファネル位置</div>
+        <button class="fbtn active" data-ffunnel="all">すべて</button>
+        <button class="fbtn" data-ffunnel="awareness">認知・初動</button>
+        <button class="fbtn" data-ffunnel="gathering">情報収集</button>
+        <button class="fbtn" data-ffunnel="comparison">本格比較</button>
+      </div>
+
+      <div class="dl-bar">
+        <div class="dl-info">
+          <strong id="dlCount">9つの型</strong>を表示中<br>
+          <span>絞り込んだ結果をMarkdown形式でダウンロードできます</span>
+        </div>
+        <button class="dl-btn" id="dlBtn" onclick="downloadMarkdown()">
+          <span class="dl-icon">⬇</span> Markdownで保存
+        </button>
+      </div>
+
+      <!-- 9 cells -->
+      <article class="cell" data-cat="behavior" data-funnel="awareness">
+        <div class="cell-head">
+          <span class="cell-cat-dot amber"></span>
+          <span class="cell-tag">行動ログ × 認知・初動</span>
+        </div>
+        <h3 class="cell-title">① 関心領域の隣接視点を提示する型</h3>
+        <div class="role-chip">主：IS</div>
+
+        <div class="field">
+          <div class="field-label">起点シグナル</div>
+          <div class="field-body">サイト初訪問、特定ページ（ブログ・コラム等）の単発閲覧、業界キーワード検索からの流入</div>
+        </div>
+        <div class="field">
+          <div class="field-label">件名型</div>
+          <div class="field-body">
+            <span class="type-name">隣接視点提示型</span>閲覧テーマと隣接する切り口を1つ提示。<br>
+            例：[閲覧テーマ]を見る企業が次に気にすること／[隣接テーマ]の前提整理
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">本文ブロック順</div>
+          <div class="field-body">
+            <ol>
+              <li>業界・職種共通の前提（1〜2行）：相手個別ではなく、業界で広く成り立つ観察</li>
+              <li>視点提示（2〜3行）：閲覧テーマに隣接する別観点を1つ</li>
+              <li>軽量な情報案内（1〜2行）：関連する読み物・短い資料</li>
+              <li>次アクション提案（1行）：返信任意の温度感</li>
+            </ol>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">CTA型</div>
+          <div class="field-body"><span class="type-name">返信任意型</span>返信ハードルを下げ、「興味があればご返信ください」程度の弱いCTA</div>
+        </div>
+        <div class="field phone">
+          <div class="field-label">電話転用ヒント</div>
+          <div class="field-body">初動段階では相手企業の個別行動には踏み込まず、業界共通の話題として切り出す。</div>
+        </div>
+      </article>
+
+      <article class="cell" data-cat="behavior" data-funnel="gathering">
+        <div class="cell-head">
+          <span class="cell-cat-dot amber"></span>
+          <span class="cell-tag">行動ログ × 情報収集</span>
+        </div>
+        <h3 class="cell-title">② 閲覧コンテンツに補足を返す型</h3>
+        <div class="role-chip">主：IS / FS両方</div>
+
+        <div class="field">
+          <div class="field-label">起点シグナル</div>
+          <div class="field-body">資料DL、料金/価格ページ閲覧、導入事例ページの複数閲覧、48時間以内の再訪問</div>
+        </div>
+        <div class="field">
+          <div class="field-label">件名型</div>
+          <div class="field-body">
+            <span class="type-name">閲覧補足型</span>相手が見た内容に対し、明示されていない補足情報があることを示唆。<br>
+            例：[閲覧トピック]について／[閲覧トピック]の[補足観点]
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">本文ブロック順</div>
+          <div class="field-body">
+            <ol>
+              <li>認識共有（1〜2行）：閲覧行動には触れず、関心領域を前提として共有する</li>
+              <li>仮説提示（2〜3行）：関心の背後にありそうな課題・検討論点を1つ仮置き</li>
+              <li>価値提示（2〜3行）：仮説に対する自社の関連知見・事例を1つだけ</li>
+              <li>次アクション提案（1〜2行）：負担の軽い接点を提案</li>
+            </ol>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">CTA型</div>
+          <div class="field-body"><span class="type-name">軽量接点型</span>判断を求めず、情報提供を主目的とする接点。提案は1つだけに絞る。</div>
+        </div>
+        <div class="field phone">
+          <div class="field-label">電話転用ヒント</div>
+          <div class="field-body">冒頭で「資料DLありがとうございます」など個別行動への言及は避け、業界共通の話題から入る。ブロック②（仮説提示）を質問形に変換すると会話が成立しやすい。</div>
+        </div>
+      </article>
+
+      <article class="cell" data-cat="behavior" data-funnel="comparison">
+        <div class="cell-head">
+          <span class="cell-cat-dot amber"></span>
+          <span class="cell-tag">行動ログ × 本格比較</span>
+        </div>
+        <h3 class="cell-title">③ 比較検討の論点を整理する型</h3>
+        <div class="role-chip">主：FS</div>
+
+        <div class="field">
+          <div class="field-label">起点シグナル</div>
+          <div class="field-body">競合比較ページ・導入事例の精読、価格ページの複数回閲覧、同一企業からの複数担当者の訪問</div>
+        </div>
+        <div class="field">
+          <div class="field-label">件名型</div>
+          <div class="field-body">
+            <span class="type-name">論点整理型</span>相手が比較検討している領域の論点を、自社・競合に偏らず提示。<br>
+            例：[検討領域]の選定観点／[検討領域]で見落とされがちな論点
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">本文ブロック順</div>
+          <div class="field-body">
+            <ol>
+              <li>検討段階の認識共有（1〜2行）：「比較検討の段階」という前提を共有（行動データには触れない）</li>
+              <li>論点提示（3〜4行）：選定で重要になる観点を2〜3個列挙、自社優位を主張しない</li>
+              <li>自社の立ち位置（1〜2行）：上記論点における自社の特徴を客観的に短く</li>
+              <li>次アクション提案（1〜2行）：意思決定者・現場含めた論点整理MTGを提案</li>
+            </ol>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">CTA型</div>
+          <div class="field-body"><span class="type-name">論点整理MTG型</span>商品説明ではなく、相手の検討論点を整理する場として接点を提案。</div>
+        </div>
+        <div class="field phone">
+          <div class="field-label">電話転用ヒント</div>
+          <div class="field-body">比較検討中の相手には説明より「質問」が刺さる：「他社さんとどんな観点で比較されていますか」など。ブロック②の論点は電話では1つだけに絞る。</div>
+        </div>
+      </article>
+
+      <article class="cell" data-cat="public" data-funnel="awareness">
+        <div class="cell-head">
+          <span class="cell-cat-dot blue"></span>
+          <span class="cell-tag">公開情報 × 認知・初動</span>
+        </div>
+        <h3 class="cell-title">④ 業界トレンドを起点に接続する型</h3>
+        <div class="role-chip">主：IS</div>
+
+        <div class="field">
+          <div class="field-label">起点シグナル</div>
+          <div class="field-body">業界メディアでの初露出、業界トレンドキーワードでの検索、業界レポートの閲覧</div>
+        </div>
+        <div class="field">
+          <div class="field-label">件名型</div>
+          <div class="field-body">
+            <span class="type-name">トレンド観察起点型</span>業界全体の動きを起点に、自社の検討余地につなげる。<br>
+            例：[業界トレンド]の動向について／[業界]の最近の論点整理
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">本文ブロック順</div>
+          <div class="field-body">
+            <ol>
+              <li>業界トレンド提示（2〜3行）：客観的な業界動向を1つ取り上げる</li>
+              <li>その影響の仮説（2〜3行）：トレンドが該当業界・規模の企業にどう影響するか仮置き</li>
+              <li>自社の知見の予告（1〜2行）：関連する自社の取り組み・知見を「もし関心あれば」の温度で</li>
+              <li>次アクション提案（1行）：返信任意の情報提供オファー</li>
+            </ol>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">CTA型</div>
+          <div class="field-body"><span class="type-name">返信任意型</span>情報受け取りのみの軽量CTA</div>
+        </div>
+        <div class="field phone">
+          <div class="field-label">電話転用ヒント</div>
+          <div class="field-body">業界トレンドは電話の入り口として強い。「最近〇〇という動きが出ていまして」で入る。相手企業固有の言及は避ける。</div>
+        </div>
+      </article>
+
+      <article class="cell" data-cat="public" data-funnel="gathering">
+        <div class="cell-head">
+          <span class="cell-cat-dot blue"></span>
+          <span class="cell-tag">公開情報 × 情報収集</span>
+        </div>
+        <h3 class="cell-title">⑤ 公開された変化を察知して動く型</h3>
+        <div class="role-chip">主：IS / FS両方</div>
+
+        <div class="field">
+          <div class="field-label">起点シグナル</div>
+          <div class="field-body">該当企業の人事異動（決裁関連ポジション）、関連部門の採用情報、新規事業プレス、組織再編発表</div>
+        </div>
+        <div class="field">
+          <div class="field-label">件名型</div>
+          <div class="field-body">
+            <span class="type-name">変化察知起点型</span>相手企業の公開された変化を起点に、検討論点が動いた可能性を示唆。<br>
+            例：[変化の種類]を拝見しまして／[変化]に伴う[論点]について
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">本文ブロック順</div>
+          <div class="field-body">
+            <ol>
+              <li>変化への言及（1〜2行）：公開情報として把握した変化に触れる（情報源は明示）</li>
+              <li>仮説提示（2〜3行）：その変化が検討事項・優先順位にどう影響しそうか仮置き</li>
+              <li>関連知見の提示（2〜3行）：類似変化の局面で他社が直面した論点・対応を1つ</li>
+              <li>次アクション提案（1〜2行）：状況確認のための短時間接点を提案</li>
+            </ol>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">CTA型</div>
+          <div class="field-body"><span class="type-name">状況確認型</span>相手の状況を聞かせてほしい、というスタンスの接点提案</div>
+        </div>
+        <div class="field phone">
+          <div class="field-label">電話転用ヒント</div>
+          <div class="field-body">公開情報起点は電話と相性がいい：「プレスリリース拝見しまして」で自然に入れる。複数の公開情報を並べると相手の身構えにつながるため、情報源は1つに絞る。</div>
+        </div>
+      </article>
+
+      <article class="cell" data-cat="public" data-funnel="comparison">
+        <div class="cell-head">
+          <span class="cell-cat-dot blue"></span>
+          <span class="cell-tag">公開情報 × 本格比較</span>
+        </div>
+        <h3 class="cell-title">⑥ 投資判断・IRに接続する型</h3>
+        <div class="role-chip">主：FS</div>
+
+        <div class="field">
+          <div class="field-label">起点シグナル</div>
+          <div class="field-body">RFP関連語・選定関連語の検索、業界レポート内での該当企業言及、決算資料での投資・調達計画の言及</div>
+        </div>
+        <div class="field">
+          <div class="field-label">件名型</div>
+          <div class="field-body">
+            <span class="type-name">投資判断接続型</span>相手企業の公開された投資・調達計画と、検討領域の接続を示す。<br>
+            例：[公開計画]に関連して／[計画領域]の選定論点について
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">本文ブロック順</div>
+          <div class="field-body">
+            <ol>
+              <li>公開計画への言及（1〜2行）：決算・IR・プレスでの計画開示に触れる</li>
+              <li>検討領域との接続（2〜3行）：その計画と自社検討領域の接続を論理で示す</li>
+              <li>選定観点の提示（2〜3行）：その規模・段階で選定時に重要な観点</li>
+              <li>次アクション提案（1〜2行）：論点整理・要件整理の場を提案</li>
+            </ol>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">CTA型</div>
+          <div class="field-body"><span class="type-name">論点整理MTG型</span>選定論点の整理を目的とした接点</div>
+        </div>
+        <div class="field phone">
+          <div class="field-label">電話転用ヒント</div>
+          <div class="field-body">決算・IR起点は決裁層に効きやすい：「IRで〇〇のご計画を拝見し」で入る。現場担当には響きにくいので、現場には「上位の意思決定で〇〇が出てきている前提で」と接続。</div>
+        </div>
+      </article>
+
+      <article class="cell" data-cat="dialog" data-funnel="awareness">
+        <div class="cell-head">
+          <span class="cell-cat-dot gray"></span>
+          <span class="cell-tag">対話・発言 × 認知・初動</span>
+        </div>
+        <h3 class="cell-title">⑦ 短い対話を起点に継続する型</h3>
+        <div class="role-chip">主：FS</div>
+
+        <div class="field">
+          <div class="field-label">起点シグナル</div>
+          <div class="field-body">展示会・セミナーでの名刺交換、初回問い合わせフォームの自由記述、軽い質問の投げかけ</div>
+        </div>
+        <div class="field">
+          <div class="field-label">件名型</div>
+          <div class="field-body">
+            <span class="type-name">対話継続型</span>交わした会話・質問を起点に、関連情報を1つ届ける。<br>
+            例：先日の[接点]について／[質問内容]の補足
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">本文ブロック順</div>
+          <div class="field-body">
+            <ol>
+              <li>接点への言及（1〜2行）：具体的な接点（展示会名・日時等）に触れる</li>
+              <li>会話内容の要約（1〜2行）：相手が話した・質問した内容を要約し、聞いていたことを示す</li>
+              <li>関連情報の提供（2〜3行）：会話で触れた論点に関する補足情報を1つ</li>
+              <li>次アクション提案（1〜2行）：追加で話す機会の提案、もしくは資料送付</li>
+            </ol>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">CTA型</div>
+          <div class="field-body"><span class="type-name">対話継続型</span>会話の延長としての接点。新規セールス感を出さない。</div>
+        </div>
+        <div class="field phone">
+          <div class="field-label">電話転用ヒント</div>
+          <div class="field-body">接点直後（48時間以内）の電話は受け入れられやすい。タイミング重視。「先日〇〇とおっしゃっていた件で」と、相手が話していた内容に触れる。</div>
+        </div>
+      </article>
+
+      <article class="cell" data-cat="dialog" data-funnel="gathering">
+        <div class="cell-head">
+          <span class="cell-cat-dot gray"></span>
+          <span class="cell-tag">対話・発言 × 情報収集</span>
+        </div>
+        <h3 class="cell-title">⑧ 相手の言葉に呼応する型</h3>
+        <div class="role-chip">主：IS / FS両方</div>
+
+        <div class="field">
+          <div class="field-label">起点シグナル</div>
+          <div class="field-body">商談中の課題発言、他社事例への質問、第三者経由での紹介依頼、業界研究会等での発言記録</div>
+        </div>
+        <div class="field">
+          <div class="field-label">件名型</div>
+          <div class="field-body">
+            <span class="type-name">発言呼応型</span>相手が言語化した課題・関心に、関連情報を返す。<br>
+            例：[発言の論点]について／先日の[論点]の続き
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">本文ブロック順</div>
+          <div class="field-body">
+            <ol>
+              <li>発言への言及（1〜2行）：相手が口にした課題・関心を具体的に取り上げる</li>
+              <li>その論点の深掘り（2〜3行）：相手の発言を超える観点や類似事例を提示</li>
+              <li>自社知見の接続（2〜3行）：自社が持つ関連知見・事例を1つ</li>
+              <li>次アクション提案（1〜2行）：深掘りの場、関連資料の送付</li>
+            </ol>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">CTA型</div>
+          <div class="field-body"><span class="type-name">深掘りMTG型</span>相手が言語化した論点をさらに整理する場として接点を提案</div>
+        </div>
+        <div class="field phone">
+          <div class="field-label">電話転用ヒント</div>
+          <div class="field-body">対話からの間隔が空きすぎると不自然になる：1週間以内が目安。触れる発言は1つに絞る。複数取り上げると相手に「全部記録されている」印象を与える。</div>
+        </div>
+      </article>
+
+      <article class="cell" data-cat="dialog" data-funnel="comparison">
+        <div class="cell-head">
+          <span class="cell-cat-dot gray"></span>
+          <span class="cell-tag">対話・発言 × 本格比較</span>
+        </div>
+        <h3 class="cell-title">⑨ 検討プロセスに伴走する型</h3>
+        <div class="role-chip">主：FS</div>
+
+        <div class="field">
+          <div class="field-label">起点シグナル</div>
+          <div class="field-body">要件定義の開示、決裁プロセスの言及、社内検討状況の共有、競合検討の明示</div>
+        </div>
+        <div class="field">
+          <div class="field-label">件名型</div>
+          <div class="field-body">
+            <span class="type-name">検討伴走型</span>相手の検討プロセスに沿って、必要な観点・情報を提供する。<br>
+            例：[検討フェーズ]の論点整理／[要件]について
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">本文ブロック順</div>
+          <div class="field-body">
+            <ol>
+              <li>検討状況の確認（1〜2行）：開示された検討状況を要約・再確認</li>
+              <li>該当フェーズの論点提示（2〜3行）：そのフェーズで一般的に重要になる観点</li>
+              <li>自社対応の整理（2〜3行）：上記論点に対する自社の立ち位置・対応を整理</li>
+              <li>次アクション提案（1〜2行）：意思決定者含めた整理の場、追加質問への対応</li>
+            </ol>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">CTA型</div>
+          <div class="field-body"><span class="type-name">意思決定支援型</span>相手の社内検討を前進させることを目的とした接点</div>
+        </div>
+        <div class="field phone">
+          <div class="field-label">電話転用ヒント</div>
+          <div class="field-body">このフェーズの電話は「相談相手」のポジション取りが効く：「他社さんも同じ局面で迷われるポイントなので」。自社売り込み色を消し、相手の社内合意形成を助ける姿勢で。</div>
+        </div>
+      </article>
+
+      <div class="pagenav">
+        <button class="pn-btn" onclick="goTab('t2')">← 設計の構造に戻る</button>
+        <button class="pn-btn" onclick="goTab('t1')">使い方に戻る</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="legendBlock" style="display:none">
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot amber"></span>行動ログ</span>
+      <span class="legend-item"><span class="legend-dot blue"></span>公開情報</span>
+      <span class="legend-item"><span class="legend-dot gray"></span>対話・発言</span>
+    </div>
+  </div>
+
+  <footer class="ft">
+    Sales Marker / Signal Guide v1 — Template 03
+  </footer>
+
+  <div class="toast" id="toast">ダウンロードしました</div>
+
+</div>
+
+<script>
+  // Tab switching (global so onclick attrs can use it)
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.panel');
+
+  function goTab(target) {
+    tabs.forEach(t => t.classList.remove('active'));
+    panels.forEach(p => p.classList.remove('active'));
+    const tabBtn = document.querySelector('[data-tab="' + target + '"]');
+    if (tabBtn) tabBtn.classList.add('active');
+    const panel = document.getElementById(target);
+    if (panel) panel.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => goTab(tab.dataset.tab));
+  });
+
+  // Filter
+  let activeCat = 'all';
+  let activeFunnel = 'all';
+  const catBtns = document.querySelectorAll('[data-fcat]');
+  const funnelBtns = document.querySelectorAll('[data-ffunnel]');
+
+  catBtns.forEach(b => b.addEventListener('click', () => {
+    catBtns.forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    activeCat = b.dataset.fcat;
+    applyFilter();
+  }));
+  funnelBtns.forEach(b => b.addEventListener('click', () => {
+    funnelBtns.forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    activeFunnel = b.dataset.ffunnel;
+    applyFilter();
+  }));
+
+  function getVisibleCells() {
+    return Array.from(document.querySelectorAll('.cell')).filter(c => {
+      const catOK = activeCat === 'all' || c.dataset.cat === activeCat;
+      const funnelOK = activeFunnel === 'all' || c.dataset.funnel === activeFunnel;
+      return catOK && funnelOK;
+    });
+  }
+
+  function applyFilter() {
+    document.querySelectorAll('.cell').forEach(c => {
+      const catOK = activeCat === 'all' || c.dataset.cat === activeCat;
+      const funnelOK = activeFunnel === 'all' || c.dataset.funnel === activeFunnel;
+      c.style.display = (catOK && funnelOK) ? '' : 'none';
+    });
+    updateDLCount();
+  }
+
+  function updateDLCount() {
+    const visible = getVisibleCells();
+    const countEl = document.getElementById('dlCount');
+    const btnEl = document.getElementById('dlBtn');
+    if (countEl) countEl.textContent = visible.length + '型';
+    if (btnEl) btnEl.disabled = visible.length === 0;
+  }
+
+  // Markdown export
+  function cellToMarkdown(cell) {
+    const tag = cell.querySelector('.cell-tag').textContent.trim();
+    const title = cell.querySelector('.cell-title').textContent.trim();
+    const role = cell.querySelector('.role-chip').textContent.trim();
+    const fields = cell.querySelectorAll('.field');
+
+    let md = '## ' + title + '\n\n';
+    md += '**カテゴリ：** ' + tag + '\n\n';
+    md += '**' + role + '**\n\n';
+
+    fields.forEach(field => {
+      const label = field.querySelector('.field-label').textContent.trim();
+      const body = field.querySelector('.field-body');
+      md += '### ' + label + '\n\n';
+
+      // Check for ordered list
+      const ol = body.querySelector('ol');
+      if (ol) {
+        // Pre-list text
+        const preText = Array.from(body.childNodes)
+          .filter(n => n.nodeType === 3 || (n.nodeType === 1 && n.tagName !== 'OL'))
+          .map(n => n.textContent.trim())
+          .filter(t => t)
+          .join(' ');
+        if (preText) md += preText + '\n\n';
+        Array.from(ol.children).forEach((li, i) => {
+          md += (i + 1) + '. ' + li.textContent.trim() + '\n';
+        });
+        md += '\n';
+      } else {
+        // Plain text body — type-name spans get bolded
+        const typeNameEl = body.querySelector('.type-name');
+        let text = body.innerHTML
+          .replace(/<br\s*\/?>/gi, '\n')
+          .replace(/<span class="type-name">([^<]+)<\/span>/g, '**【$1】** ')
+          .replace(/<[^>]+>/g, '')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+        md += text + '\n\n';
+      }
+    });
+
+    return md;
+  }
+
+  function downloadMarkdown() {
+    const visible = getVisibleCells();
+    if (visible.length === 0) return;
+
+    const now = new Date();
+    const dateStr = now.getFullYear() + '-' +
+                    String(now.getMonth() + 1).padStart(2, '0') + '-' +
+                    String(now.getDate()).padStart(2, '0');
+
+    let md = '# アプローチ文面の設計フレーム\n\n';
+    md += 'Sales Marker / Signal Guide v1 — Template 03\n\n';
+    md += '取得日：' + dateStr + '\n\n';
+
+    // Filter info
+    const catLabel = activeCat === 'all' ? 'すべて' :
+                     activeCat === 'behavior' ? '行動ログ' :
+                     activeCat === 'public' ? '公開情報' : '対話・発言';
+    const funnelLabel = activeFunnel === 'all' ? 'すべて' :
+                        activeFunnel === 'awareness' ? '認知・初動' :
+                        activeFunnel === 'gathering' ? '情報収集' : '本格比較';
+    md += '絞り込み：カテゴリ「' + catLabel + '」／ファネル位置「' + funnelLabel + '」\n';
+    md += '収録：' + visible.length + '型\n\n';
+    md += '---\n\n';
+
+    visible.forEach(cell => {
+      md += cellToMarkdown(cell);
+      md += '---\n\n';
+    });
+
+    // Trigger download
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const filenameParts = ['approach-templates'];
+    if (activeCat !== 'all') filenameParts.push(activeCat);
+    if (activeFunnel !== 'all') filenameParts.push(activeFunnel);
+    filenameParts.push(dateStr);
+    a.href = url;
+    a.download = filenameParts.join('-') + '.md';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showToast(visible.length + '型をダウンロードしました');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // Initialize
+  updateDLCount();
+</script>
+</body>
+</html>
